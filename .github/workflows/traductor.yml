@@ -1,0 +1,69 @@
+name: Traductor Rob Run
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # cada 10 minutos (GitHub puede retrasarlo un poco)
+  workflow_dispatch: {}       # botón "Run workflow" para lanzarlo a mano
+
+permissions:
+  contents: write             # para guardar estado.json
+
+concurrency:
+  group: traductor
+  cancel-in-progress: false
+
+jobs:
+  traducir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ¿Hay noticias nuevas?
+        id: check
+        run: python runner.py --check
+
+      - name: Restaurar caché del traductor
+        if: steps.check.outputs.pendientes == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.local/share/argos-translate
+            ~/.local/cache/argos-translate
+          key: argos-en-es-${{ hashFiles('requirements.txt') }}
+
+      - name: Instalar traductor
+        if: steps.check.outputs.pendientes == 'true'
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          python - <<'EOF'
+          import argostranslate.package as p, argostranslate.translate as t
+          if t.get_translation_from_codes("en", "es") is None:
+              p.update_package_index()
+              pkg = next(x for x in p.get_available_packages() if x.from_code == "en" and x.to_code == "es")
+              p.install_from_path(pkg.download())
+          print("Modelo en->es listo")
+          EOF
+
+      - name: Traducir y publicar
+        if: steps.check.outputs.pendientes == 'true'
+        run: python runner.py
+
+      - name: Guardar estado
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain estado.json)" ]; then
+            git config user.name "rob-run-traductor"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add estado.json
+            git commit -m "Actualizar estado del traductor"
+            git push
+          fi

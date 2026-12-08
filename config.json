@@ -1,0 +1,11 @@
+{
+  "enlaces": [
+    {
+      "nombre": "noticias",
+      "origen": "1572738676767592468",
+      "destino": "1572719889439785041",
+      "idioma": "es"
+    }
+  ],
+  "recuperar_max": 25
+}
