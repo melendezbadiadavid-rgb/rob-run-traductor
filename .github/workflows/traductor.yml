@@ -46,7 +46,7 @@ jobs:
           pip install -r requirements.txt
           python - <<'EOF'
           import argostranslate.package as p, argostranslate.translate as t
-          if t.get_translation_from_codes("en", "es") is None:
+          if not any(x.from_code == "en" and x.to_code == "es" for x in p.get_installed_packages()):
               p.update_package_index()
               pkg = next(x for x in p.get_available_packages() if x.from_code == "en" and x.to_code == "es")
               p.install_from_path(pkg.download())
