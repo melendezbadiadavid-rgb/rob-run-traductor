@@ -1,8 +1,7 @@
 name: Traductor Rob Run
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"   # cada 10 minutos (GitHub puede retrasarlo un poco)
+  # El horario está apagado: ahora traduce el Worker de Cloudflare (carpeta cloudflare/).
   workflow_dispatch: {}       # botón "Run workflow" para lanzarlo a mano
 
 permissions:

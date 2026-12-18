@@ -1,0 +1,15 @@
+{
+  "name": "rob-run-traductor",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [{ "binding": "ESTADO", "id": "a6b36e099c404347a6671b02a7eae770" }],
+  "observability": { "enabled": true },
+  "vars": {
+    "ORIGEN": "1572738676767592468",
+    "DESTINO": "1572719889439785041"
+  }
+}
